@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>$OCTO Protocol | The Deep DeFi Solution</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            /* Abyssal Finance Palette */
+            --bg-deep: #020408;
+            --bg-water: #0b1e3b;
+            --glass-panel: rgba(13, 25, 48, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --primary-cyan: #00f2ff; /* Electric Cyan */
+            --primary-glow: rgba(0, 242, 255, 0.4);
+            --secondary-purple: #7000ff;
+            --text-main: #ffffff;
+            --text-muted: #94a3b8;
+            --success-green: #00ffa3;
+
+            --transition-smooth: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-deep);
+            /* Fallback gradient if bubbles/video fail */
+            background: linear-gradient(180deg, var(--bg-deep) 0%, #051021 100%);
+            color: var(--text-main);
+            overflow-x: hidden;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        h1, h2, h3, h4, .btn-text {
+            font-family: 'Outfit', sans-serif;
+            letter-spacing: -0.02em;
+        }
+
+        /* --- LAYER 1: BUBBLES BACKGROUND (Always visible behind video) --- */
+        .bubbles-container {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: -3; /* Deepest layer */
+            overflow: hidden;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+
+        .bubble {
+            position: absolute;
+            bottom: -100px;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            border: 1px solid rgba(0, 242, 255, 0.2);
+            border-radius: 50%;
+            animation: rise 15s infinite ease-in;
+        }
+
+        @keyframes rise {
+            0% { transform: translateY(0) scale(1); opacity: 0; }
+            50% { opacity: 0.5; }
+            100% { transform: translateY(-120vh) scale(1.5); opacity: 0; }
+        }
+
+        /* --- LAYER 2: VIDEO BACKGROUND (Fades out on scroll) --- */
+        .video-bg-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2; /* Above bubbles, behind content */
+            overflow: hidden;
+            transition: opacity 0.1s linear; /* Smooth fade handled by JS */
+        }
+
+        #hero-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.7;
+        }
+
+        .video-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg,
+                rgba(2, 4, 8, 0.6) 0%,
+                rgba(2, 4, 8, 0.3) 50%,
+                var(--bg-deep) 100%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* --- MODERN NAVBAR --- */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 20px 0;
+            transition: all 0.3s ease;
+        }
+
+        .navbar.scrolled {
+            background: rgba(2, 4, 8, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 15px 0;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-logo {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 900;
+            font-size: 1.5rem;
+            color: var(--text-main);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.3s;
+            font-size: 1rem;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            color: var(--primary-cyan);
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background-color: var(--primary-cyan);
+            transition: width 0.3s;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .nav-mobile-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        .nav-mobile-toggle span {
+            width: 25px;
+            height: 2px;
+            background: var(--text-main);
+            transition: 0.3s;
+        }
+
+        /* --- SCROLL REVEAL ANIMATIONS --- */
+        .reveal-up {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 1s cubic-bezier(0.5, 0, 0, 1);
+        }
+
+        .reveal-left {
+            opacity: 0;
+            transform: translateX(-50px);
+            transition: all 1s cubic-bezier(0.5, 0, 0, 1);
+        }
+
+        .reveal-right {
+            opacity: 0;
+            transform: translateX(50px);
+            transition: all 1s cubic-bezier(0.5, 0, 0, 1);
+        }
+
+        .active {
+            opacity: 1;
+            transform: translate(0, 0);
+        }
+
+        /* --- HERO SECTION --- */
+        header {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            text-align: center;
+            z-index: 1;
+            padding-top: 80px; /* Offset for fixed navbar */
+        }
+
+        .hero-content {
+            max-width: 1000px;
+            padding: 20px;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(0, 242, 255, 0.1);
+            border: 1px solid var(--primary-cyan);
+            color: var(--primary-cyan);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            animation: pulse-border 2s infinite;
+        }
+
+        .hero-title {
+            font-size: 5rem;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #ffffff 0%, #b0c4de 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .hero-title span {
+            background: linear-gradient(90deg, var(--primary-cyan), var(--secondary-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-desc {
+            font-size: 1.4rem;
+            color: #d1d5db;
+            max-width: 700px;
+            margin: 0 auto 40px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+        }
+
+        .cta-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 18px 40px;
+            border-radius: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            font-size: 1.1rem;
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--primary-cyan);
+            color: #000;
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 40px var(--primary-glow);
+            background: #fff;
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #fff;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary-cyan);
+            color: var(--primary-cyan);
+        }
+
+        /* --- SECTIONS GENERAL --- */
+        section {
+            padding: 120px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            margin-bottom: 80px;
+            text-align: left;
+        }
+
+        .section-title {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+        }
+
+        .section-subtitle {
+            color: var(--primary-cyan);
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* --- WHITEPAPER (TABS SYSTEM) --- */
+        .wp-container {
+            background: var(--glass-panel);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            padding: 40px;
+            backdrop-filter: blur(20px);
+        }
+
+        .wp-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        .wp-tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: 'Outfit';
+            font-weight: 700;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 10px 20px;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+
+        .wp-tab-btn.active-tab {
+            background: rgba(255,255,255,0.1);
+            color: var(--primary-cyan);
+        }
+
+        .wp-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .wp-content.active-content {
+            display: block;
+        }
+
+        .wp-text p {
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+
+        .wp-highlight {
+            color: var(--success-green);
+            font-weight: 700;
+        }
+
+        /* --- ROADMAP 2026 (TIMELINE) --- */
+        .roadmap-container {
+            position: relative;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .timeline-line {
+            position: absolute;
+            left: 20px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, var(--primary-cyan) 0%, var(--secondary-purple) 100%);
+        }
+
+        .roadmap-item {
+            margin-bottom: 60px;
+            position: relative;
+            padding-left: 60px;
+        }
+
+        .roadmap-dot {
+            position: absolute;
+            left: 11px;
+            top: 0;
+            width: 20px;
+            height: 20px;
+            background: var(--bg-deep);
+            border: 3px solid var(--primary-cyan);
+            border-radius: 50%;
+            z-index: 2;
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .roadmap-card {
+            background: linear-gradient(145deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.01) 100%);
+            border: 1px solid var(--glass-border);
+            padding: 30px;
+            border-radius: 20px;
+            transition: 0.3s;
+        }
+
+        .roadmap-card:hover {
+            border-color: var(--primary-cyan);
+            transform: translateX(10px);
+            background: rgba(255,255,255,0.08);
+        }
+
+        .roadmap-quarter {
+            color: var(--primary-cyan);
+            font-weight: 800;
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .roadmap-list li {
+            list-style: none;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-muted);
+        }
+
+        .roadmap-list li::before {
+            content: "✓";
+            color: var(--success-green);
+            font-weight: bold;
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            background: #000;
+            padding: 80px 20px 40px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .social-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 60px;
+            height: 60px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            color: #fff;
+            text-decoration: none;
+            font-size: 1.5rem;
+            margin: 0 10px;
+            transition: 0.3s;
+            border: 1px solid transparent;
+        }
+
+        .social-btn:hover {
+            background: var(--primary-cyan);
+            color: #000;
+            transform: scale(1.1);
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        @keyframes pulse-border {
+            0% { box-shadow: 0 0 0 0 rgba(0, 242, 255, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(0, 242, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 242, 255, 0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- MEDIA QUERIES --- */
+        @media (max-width: 768px) {
+            .nav-links {
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background: rgba(5, 10, 20, 0.95);
+                backdrop-filter: blur(20px);
+                flex-direction: column;
+                padding: 40px 20px;
+                gap: 20px;
+                text-align: center;
+                clip-path: circle(0% at 100% 0);
+                transition: all 0.5s ease-in-out;
+            }
+
+            .nav-links.active {
+                clip-path: circle(150% at 100% 0);
+            }
+
+            .nav-mobile-toggle {
+                display: flex;
+            }
+
+            .nav-mobile-toggle.active span:nth-child(1) {
+                transform: rotate(45deg) translate(5px, 6px);
+            }
+
+            .nav-mobile-toggle.active span:nth-child(2) {
+                opacity: 0;
+            }
+
+            .nav-mobile-toggle.active span:nth-child(3) {
+                transform: rotate(-45deg) translate(5px, -6px);
+            }
+
+            .hero-title { font-size: 3rem; }
+            .cta-container { flex-direction: column; }
+            .timeline-line { left: 10px; }
+            .roadmap-dot { left: 1px; }
+            .roadmap-item { padding-left: 40px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bubbles-container">
+        <div class="bubble" style="width:40px; height:40px; left:10%; animation-duration:8s;"></div>
+        <div class="bubble" style="width:20px; height:20px; left:30%; animation-duration:12s;"></div>
+        <div class="bubble" style="width:60px; height:60px; left:70%; animation-duration:10s;"></div>
+        <div class="bubble" style="width:30px; height:30px; left:50%; animation-duration:15s;"></div>
+        <div class="bubble" style="width:50px; height:50px; left:85%; animation-duration:18s;"></div>
+        <div class="bubble" style="width:15px; height:15px; left:15%; animation-duration:20s;"></div>
+    </div>
+
+    <div class="video-bg-container">
+        <video id="hero-video" autoplay muted loop playsinline>
+            <source src="https://i.imgur.com/l0AJgaG.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+        <div class="video-overlay"></div>
+    </div>
+
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="#hero" class="nav-logo">
+                <span style="font-size: 2rem;">🐙</span> $OCTO
+            </a>
+            <div class="nav-links" id="nav-links">
+                <a href="#hero" class="nav-link" onclick="closeMenu()">Home</a>
+                <a href="#protocol" class="nav-link" onclick="closeMenu()">Protocol</a>
+                <a href="#whitepaper" class="nav-link" onclick="closeMenu()">Whitepaper</a>
+                <a href="#roadmap" class="nav-link" onclick="closeMenu()">Roadmap</a>
+                <a href="#community" class="nav-link" onclick="closeMenu()">Community</a>
+            </div>
+            <div class="nav-mobile-toggle" id="mobile-toggle" onclick="toggleMenu()">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <header id="hero">
+        <div class="hero-content reveal-up">
+            <div class="hero-badge">Deep Sea DeFi • V 2.0</div>
+            <h1 class="hero-title">
+                RULE THE ABYSS <br>
+                <span>WITH $OCTO</span>
+            </h1>
+            <p class="hero-desc">
+                Why trust your assets to someone with only two hands?
+                The first 8-limbed yield-aggregator protocol.
+                Maximum grip, zero slippage, superior cephalopod intelligence.
+            </p>
+            <div class="cta-container">
+                <a href="https://x.com/TokenOctop54560" target="_blank" class="btn btn-primary">
+                    JOIN ON X
+                </a>
+                <a href="#whitepaper" class="btn btn-secondary">
+                    READ DOCS
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <section id="protocol">
+        <div class="container">
+            <div class="section-header reveal-left">
+                <span class="section-subtitle">Core Technology</span>
+                <h2 class="section-title">WHY AN OCTOPUS?</h2>
+                <p style="font-size: 1.2rem; color: var(--text-muted); max-width: 600px;">
+                    Nature spent millions of years perfecting the ultimate investor.
+                    We just put it on the blockchain.
+                </p>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px;">
+                <div class="roadmap-card reveal-up">
+                    <div style="font-size: 3rem; margin-bottom: 20px;">🧠</div>
+                    <h3>Multi-Brain Consensus</h3>
+                    <p style="color: var(--text-muted);">
+                        Octopuses have 9 brains. Our smart contract uses distributed logic to make trading decisions 9 times faster than a human trader (who often doesn't even use one).
+                    </p>
+                </div>
+                <div class="roadmap-card reveal-up" style="transition-delay: 0.2s;">
+                    <div style="font-size: 3rem; margin-bottom: 20px;">🔒</div>
+                    <h3>Ink-Cloud Privacy</h3>
+                    <p style="color: var(--text-muted);">
+                        When the market turns hostile (Bear Market), the protocol releases digital ink on-chain, obfuscating whale movements and protecting the small shrimps (you).
+                    </p>
+                </div>
+                <div class="roadmap-card reveal-up" style="transition-delay: 0.4s;">
+                    <div style="font-size: 3rem; margin-bottom: 20px;">💎</div>
+                    <h3>Tentacle HODLing</h3>
+                    <p style="color: var(--text-muted);">
+                        Suction-cup staking systems. Once your tokens are locked, the grip is so strong that not even panic-selling can detach them. (APY varies based on sea depth).
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="whitepaper">
+        <div class="container reveal-right">
+            <div class="section-header">
+                <span class="section-subtitle">Documentation</span>
+                <h2 class="section-title">THE DEEP PAPER</h2>
+            </div>
+
+            <div class="wp-container">
+                <div class="wp-tabs">
+                    <button class="wp-tab-btn active-tab" onclick="openTab(event, 'abstract')">Abstract</button>
+                    <button class="wp-tab-btn" onclick="openTab(event, 'tokenomics')">Tokenomics</button>
+                    <button class="wp-tab-btn" onclick="openTab(event, 'security')">Security</button>
+                    <button class="wp-tab-btn" onclick="openTab(event, 'legal')">Legal</button>
+                </div>
+
+                <div id="abstract" class="wp-content active-content wp-text">
+                    <h3>1.0 The Vision</h3>
+                    <p>
+                        Traditional finance is rigid, slow, and vertebrate. $OCTO introduces the "Invertebrate Finance" (InFi) paradigm. Our mission is to fluidify global liquidity, allowing it to squeeze through the tightest regulatory cracks, just like an octopus fits through a 2cm hole.
+                    </p>
+                    <p>
+                        We aren't just building a coin; we are building a wet ecosystem where capital never sleeps—it floats.
+                    </p>
+                </div>
+
+                <div id="tokenomics" class="wp-content wp-text">
+                    <h3>2.0 Distribution of Fish</h3>
+                    <p>Total Supply: <span class="wp-highlight">100,000,000 $OCTO</span></p>
+                    <ul style="list-style: none; margin-left: 0; color: var(--text-muted);">
+                        <li style="margin-bottom: 10px;">🌊 <strong>50% Liquidity Pool:</strong> Locked in the Mariana Trench (Burned).</li>
+                        <li style="margin-bottom: 10px;">🦑 <strong>30% Community Rewards:</strong> For those who stake and swim with us.</li>
+                        <li style="margin-bottom: 10px;">📢 <strong>10% Marketing:</strong> High-quality memes and underwater billboards.</li>
+                        <li style="margin-bottom: 10px;">🕶️ <strong>10% Team:</strong> 4-year vesting (octopuses have short lives, but we plan long-term).</li>
+                    </ul>
+                    <p style="margin-top: 20px;"><strong>TAX: 0% Buy / 0% Sell.</strong> The ocean is free.</p>
+                </div>
+
+                <div id="security" class="wp-content wp-text">
+                    <h3>3.0 Defense Protocol</h3>
+                    <p>
+                        $OCTO utilizes a <span class="wp-highlight">Proof-of-Camouflage</span> mechanism. If a hacker attempts to exploit the treasury, the smart contract automatically changes the source code color to blend in with the Etherscan background.
+                    </p>
+                    <p style="font-size: 0.9rem; font-style: italic; opacity: 0.7;">
+                        (Technical note: Audit pending with Certik... or maybe it was a friend named Certik. Either way, it's safe.)
+                    </p>
+                </div>
+
+                <div id="legal" class="wp-content wp-text">
+                    <h3>4.0 Disclaimer</h3>
+                    <p>
+                        This token is not a security, a commodity, or a real fish. It is a governance token for a decentralized protocol imaginarily managed by cephalopods. We are not responsible if your wallet gets wet. DYOR (Do Your Own Research) and learn to swim.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="roadmap">
+        <div class="container">
+            <div class="section-header reveal-left">
+                <span class="section-subtitle">Timeline</span>
+                <h2 class="section-title">ROADMAP 2026</h2>
+                <p>Concrete goals for global hydrographic domination.</p>
+            </div>
+
+            <div class="roadmap-container">
+                <div class="timeline-line"></div>
+
+                <div class="roadmap-item reveal-up">
+                    <div class="roadmap-dot"></div>
+                    <div class="roadmap-card">
+                        <span class="roadmap-quarter">Q1 2026: THE AWAKENING</span>
+                        <ul class="roadmap-list">
+                            <li>Release of Smart Contract V2 optimized for low gas fees (Hydro-Dynamic).</li>
+                            <li>"Ink Spray" Marketing Campaign on X and Telegram.</li>
+                            <li>Listing on CoinGecko (or CoinOctopus).</li>
+                            <li>Strategic partnership with local aquariums (ironic, but maybe true).</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="roadmap-item reveal-up">
+                    <div class="roadmap-dot"></div>
+                    <div class="roadmap-card">
+                        <span class="roadmap-quarter">Q2 2026: TENTACULAR EXPANSION</span>
+                        <ul class="roadmap-list">
+                            <li>Launch of "The Coral Reef" Staking dApp.</li>
+                            <li>First Listing on CEX (Centralized Exchange) Tier 2.</li>
+                            <li>Security Audit completed by a verified human entity.</li>
+                            <li>Reaching 10,000 active Holders.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="roadmap-item reveal-up">
+                    <div class="roadmap-dot"></div>
+                    <div class="roadmap-card">
+                        <span class="roadmap-quarter">Q3 2026: ABYSSAL DAO</span>
+                        <ul class="roadmap-list">
+                            <li>DAO Governance Activation: Vote with your tentacles.</li>
+                            <li>Cross-Chain Bridge to Solana (because the water is faster there).</li>
+                            <li>Official $OCTO Merchandise (Hoodies with 4 sleeves).</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="roadmap-item reveal-up">
+                    <div class="roadmap-dot"></div>
+                    <div class="roadmap-card">
+                        <span class="roadmap-quarter">Q4 2026: THE GREAT FLOOD</span>
+                        <ul class="roadmap-list">
+                            <li>Listing on Major CEX Tier 1.</li>
+                            <li>Launch of OctoPay: Pay for sushi with $OCTO (financial cannibalism?).</li>
+                            <li>Market Cap Goal: 100M (or enough to buy an island).</li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <footer id="community">
+        <div class="reveal-up">
+            <h2 style="font-size: 3rem; margin-bottom: 30px;">JOIN THE SHOAL</h2>
+            <p style="color: var(--text-muted); margin-bottom: 40px; max-width: 600px; margin-left: auto; margin-right: auto;">
+                We are smarter, we have more arms, and we pay no taxes because we live in international waters. What are you waiting for?
+            </p>
+
+            <div style="margin-bottom: 50px;">
+                <a href="https://x.com/TokenOctop54560" target="_blank" class="social-btn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.45-6.231h0.001zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                    </svg>
+                </a>
+                <a href="#" class="social-btn">✈️</a> <a href="#" class="social-btn">📷</a> </div>
+
+            <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; font-size: 0.8rem; color: #555;">
+                <p>&copy; 2026 Octo Protocol Foundation. All rights submerged.</p>
+                <p>Disclaimer: Cryptocurrencies are volatile. Do not invest money you need to buy bait.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- NAVBAR LOGIC ---
+        function toggleMenu() {
+            document.getElementById('nav-links').classList.toggle('active');
+            document.getElementById('mobile-toggle').classList.toggle('active');
+        }
+
+        function closeMenu() {
+            document.getElementById('nav-links').classList.remove('active');
+            document.getElementById('mobile-toggle').classList.remove('active');
+        }
+
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // --- 1. WHITE PAPER TABS LOGIC ---
+        function openTab(evt, tabName) {
+            var i, tabcontent, tablinks;
+
+            // Hide all content
+            tabcontent = document.getElementsByClassName("wp-content");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].style.display = "none";
+                tabcontent[i].classList.remove("active-content");
+            }
+
+            // Remove active class from buttons
+            tablinks = document.getElementsByClassName("wp-tab-btn");
+            for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].className = tablinks[i].className.replace(" active-tab", "");
+            }
+
+            // Show current tab
+            document.getElementById(tabName).style.display = "block";
+            setTimeout(() => {
+                document.getElementById(tabName).classList.add("active-content");
+            }, 10);
+            evt.currentTarget.className += " active-tab";
+        }
+
+        // --- 2. SCROLL REVEAL LOGIC (Fades elements in) ---
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal-up, .reveal-left, .reveal-right').forEach((el) => {
+            observer.observe(el);
+        });
+
+        // --- 3. BACKGROUND VIDEO FADE LOGIC ---
+        // As user scrolls, fade out the video container to reveal bubbles
+        window.addEventListener('scroll', () => {
+            const videoBg = document.querySelector('.video-bg-container');
+            const heroHeight = window.innerHeight; // Height of the screen
+            const scrollPosition = window.scrollY; // How much we scrolled
+
+            // Calculate opacity: 1 at top, 0 when scrolled one full screen height
+            let opacity = 1 - (scrollPosition / (heroHeight * 0.8)); // Fade out slightly faster than 100% height
+
+            // Clamp value between 0 and 1
+            if (opacity < 0) opacity = 0;
+            if (opacity > 1) opacity = 1;
+
+            videoBg.style.opacity = opacity;
+        });
+    </script>
+</body>
+</html>
