@@ -1,0 +1,3 @@
+## 2026-10-27 - Mobile Navigation Accessibility
+**Learning:** The mobile menu toggle was implemented as a `div`, making it inaccessible to keyboard users.
+**Action:** When implementing interactive controls, always use semantic `<button>` elements or ensure `role="button"` and `tabindex="0"` are present, along with proper ARIA states like `aria-expanded`. Use CSS resets to match design if replacing `div`s with `button`s.
