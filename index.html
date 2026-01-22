@@ -238,6 +238,15 @@
             flex-direction: column;
             gap: 6px;
             cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+        }
+
+        .nav-mobile-toggle:focus-visible {
+            outline: 2px solid var(--primary-cyan);
+            outline-offset: 4px;
+            border-radius: 4px;
         }
 
         .nav-mobile-toggle span {
@@ -653,11 +662,11 @@
                 <a href="#roadmap" class="nav-link" onclick="closeMenu()">Roadmap</a>
                 <a href="#community" class="nav-link" onclick="closeMenu()">Community</a>
             </div>
-            <div class="nav-mobile-toggle" id="mobile-toggle" onclick="toggleMenu()">
+            <button class="nav-mobile-toggle" id="mobile-toggle" onclick="toggleMenu()" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-links">
                 <span></span>
                 <span></span>
                 <span></span>
-            </div>
+            </button>
         </div>
     </nav>
 
@@ -885,13 +894,23 @@
 
         // --- NAVBAR LOGIC ---
         function toggleMenu() {
-            document.getElementById('nav-links').classList.toggle('active');
-            document.getElementById('mobile-toggle').classList.toggle('active');
+            const navLinks = document.getElementById('nav-links');
+            const toggleBtn = document.getElementById('mobile-toggle');
+
+            navLinks.classList.toggle('active');
+            toggleBtn.classList.toggle('active');
+
+            const isExpanded = toggleBtn.classList.contains('active');
+            toggleBtn.setAttribute('aria-expanded', isExpanded);
         }
 
         function closeMenu() {
-            document.getElementById('nav-links').classList.remove('active');
-            document.getElementById('mobile-toggle').classList.remove('active');
+            const navLinks = document.getElementById('nav-links');
+            const toggleBtn = document.getElementById('mobile-toggle');
+
+            navLinks.classList.remove('active');
+            toggleBtn.classList.remove('active');
+            toggleBtn.setAttribute('aria-expanded', 'false');
         }
 
         window.addEventListener('scroll', () => {
