@@ -1,0 +1,3 @@
+## 2026-02-06 - [Mobile Toggle Semantic Button]
+**Learning:** Converting the mobile navigation toggle from a `div` to a `<button>` significantly improved accessibility by enabling keyboard focus and screen reader recognition. This required explicitly resetting default browser button styles (background, border) to maintain the existing visual design, highlighting the trade-off between semantic HTML and styling effort.
+**Action:** For all future interactive toggles, strictly enforce the use of `<button>` elements with a shared CSS reset class to ensure accessibility without compromising visual fidelity.
